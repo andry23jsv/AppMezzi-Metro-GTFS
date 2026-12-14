@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 SOURCE = "https://romamobilita.it/sites/default/files/rome_static_gtfs.zip"
 OUTPUT = Path("dist/metro_static_gtfs.zip")
-MAX_SOURCE = 64 * 1024 * 1024
+MAX_SOURCE = 128 * 1024 * 1024
 MAX_OUTPUT = 8 * 1024 * 1024
 
 
