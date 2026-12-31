@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from zipfile import ZipFile, ZIP_DEFLATED
 
-SOURCE = "https://romamobilita.it/sites/default/files/rome_static_gtfs.zip"
+SOURCE = "https://dati.comune.roma.it/catalog/dataset/a7dadb4a-66ae-4eff-8ded-a102064702ba/resource/266d82e1-ba53-4510-8a81-370880c4678f/download/rome_static_gtfs.zip"
 OUTPUT = Path("dist/metro_static_gtfs.zip")
 MAX_SOURCE = 128 * 1024 * 1024
 MAX_OUTPUT = 8 * 1024 * 1024
@@ -36,7 +36,7 @@ def write_csv(archive, name, fields, rows):
 
 def main():
     request = Request(SOURCE, headers={"User-Agent": "AppMezzi-GTFS-Metro/1.0"})
-    with urlopen(request, timeout=90) as response:
+    with urlopen(request, timeout=180) as response:
         data = response.read(MAX_SOURCE + 1)
     if len(data) > MAX_SOURCE:
         raise RuntimeError("Official GTFS exceeds source size limit")
