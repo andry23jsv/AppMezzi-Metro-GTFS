@@ -1,0 +1,59 @@
+name: Test Playwright RomaMobilita
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright and Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Test download with Playwright
+        run: |
+          python - <<'EOF'
+          from playwright.sync_api import sync_playwright
+
+          HOME = "https://romamobilita.it/"
+          GTFS_URL = "https://romamobilita.it/sites/default/files/rome_static_gtfs.zip"
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              context = browser.new_context()
+              page = context.new_page()
+
+              print("Opening home page...")
+              page.goto(HOME, wait_until="networkidle", timeout=60000)
+              page.wait_for_timeout(3000)
+
+              cookies = [c["name"] for c in context.cookies()]
+              print("Cookies received:", cookies)
+
+              print("Requesting GTFS zip...")
+              resp = context.request.get(
+                  GTFS_URL,
+                  headers={"Referer": HOME},
+                  timeout=90000,
+              )
+              print("STATUS:", resp.status)
+              print("CONTENT-TYPE:", resp.headers.get("content-type"))
+              print("SERVER:", resp.headers.get("server"))
+
+              if resp.status == 200:
+                  body = resp.body()
+                  print("BYTES RECEIVED:", len(body))
+                  print("ZIP MAGIC:", body[:4])
+              else:
+                  print("Response failed, headers:", dict(resp.headers))
+
+              browser.close()
+          EOF
